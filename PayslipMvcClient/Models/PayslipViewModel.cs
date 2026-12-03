@@ -37,6 +37,8 @@ namespace PayslipMvcClient.Models
         public decimal TotalLegalHolidayWorkingAmount { get; set; }
         public decimal TotalSpecialHolidayWorkingAmount { get; set; }
         public decimal TotalRegularNightAmount { get; set; }
+        public decimal TotalLegalHolidayNightAmount { get; set; }
+        public decimal TotalSpecialHolidayNightAmount { get; set; }
         public decimal TotalRegularOvertimeAmount { get; set; }
         public decimal ComputedRegularRestdayAmount { get; set; }
         public decimal LoanBalances { get; set; }
@@ -57,6 +59,8 @@ namespace PayslipMvcClient.Models
         public decimal TotalLegalHolidayWorkingHours { get; set; }
         public decimal TotalSpecialHolidayWorkingHours { get; set; }
         public decimal TotalRegularNightHours { get; set; }
+        public decimal TotalLegalHolidayNightHours { get; set; }
+        public decimal TotalSpecialHolidayNightHours { get; set; }
         public decimal TotalRegularRestdayHours { get; set; }
         public decimal TotalRegularOvertimeHours { get; set; }
         public string? LeaveBalanceBreakdown { get; set; }

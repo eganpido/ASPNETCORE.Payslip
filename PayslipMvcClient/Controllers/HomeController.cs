@@ -9,6 +9,7 @@ namespace PayslipMvcClient.Controllers
     {
         private readonly IHttpClientFactory _httpClientFactory;
         private const string SessionMobileCodeKey = "MobileCode";
+        private const string SessionBiometricIdKey = "BiometricIdNumber";
 
         public HomeController(IHttpClientFactory httpClientFactory)
         {
@@ -20,6 +21,7 @@ namespace PayslipMvcClient.Controllers
         {
             // Clear session whenever user returns to login / logs off
             HttpContext.Session.Remove(SessionMobileCodeKey);
+            HttpContext.Session.Remove(SessionBiometricIdKey);
             HttpContext.Session.Clear();
 
             return View(new LoginCodeViewModel());
@@ -29,6 +31,7 @@ namespace PayslipMvcClient.Controllers
         public IActionResult Logout()
         {
             HttpContext.Session.Remove(SessionMobileCodeKey);
+            HttpContext.Session.Remove(SessionBiometricIdKey);
             HttpContext.Session.Clear();
 
             return RedirectToAction(nameof(Index));
@@ -38,22 +41,24 @@ namespace PayslipMvcClient.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(LoginCodeViewModel model)
         {
-            if (string.IsNullOrWhiteSpace(model.Code))
+            if (string.IsNullOrWhiteSpace(model.Code) || string.IsNullOrWhiteSpace(model.BiometricIdNumber))
             {
-                model.ErrorMessage = "Please enter your Mobile Code.";
+                model.ErrorMessage = "Please enter both your Mobile Code and Biometric ID Number.";
                 return View(model);
             }
 
             string cleanCode = model.Code.Trim();
+            string cleanBiometricId = model.BiometricIdNumber.Trim();
 
             try
             {
                 var client = _httpClientFactory.CreateClient("PayslipApi");
-                var response = await client.GetAsync($"MobileRepPayroll/IsLoginValid?Code={Uri.EscapeDataString(cleanCode)}");
+                var url = $"MobileRepPayroll/IsLoginValidBiometric?Code={Uri.EscapeDataString(cleanCode)}&BiometricIdNumber={Uri.EscapeDataString(cleanBiometricId)}";
+                var response = await client.GetAsync(url);
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    model.ErrorMessage = $"API error ({(int)response.StatusCode}) while validating the Mobile Code.";
+                    model.ErrorMessage = $"API error ({(int)response.StatusCode}) while validating your credentials.";
                     return View(model);
                 }
 
@@ -62,11 +67,13 @@ namespace PayslipMvcClient.Controllers
                 if (!IsValidLoginResponse(rawJson))
                 {
                     HttpContext.Session.Remove(SessionMobileCodeKey);
-                    model.ErrorMessage = "Invalid Mobile Code or no matching account found.";
+                    HttpContext.Session.Remove(SessionBiometricIdKey);
+                    model.ErrorMessage = "Invalid Mobile Code or Biometric ID Number, or no matching account found.";
                     return View(model);
                 }
 
                 HttpContext.Session.SetString(SessionMobileCodeKey, cleanCode);
+                HttpContext.Session.SetString(SessionBiometricIdKey, cleanBiometricId);
                 return RedirectToAction("Index", "Payslip");
             }
             catch (Exception ex)

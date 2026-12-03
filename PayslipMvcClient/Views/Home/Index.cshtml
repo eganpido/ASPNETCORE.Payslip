@@ -23,7 +23,7 @@
             --accent-green-hover: #059669;
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -94,6 +94,10 @@
             padding: 1.35rem 1.25rem;
         }
 
+        .field-group {
+            margin-bottom: 0.95rem;
+        }
+
         .code-label {
             display: block;
             font-size: 0.72rem;
@@ -125,7 +129,7 @@
         .btn-continue {
             width: 100%;
             min-height: 48px;
-            margin-top: 1rem;
+            margin-top: 0.4rem;
             background: linear-gradient(135deg, #10b981 0%, #059669 100%);
             color: #ffffff;
             border: 0;
@@ -149,6 +153,7 @@
             padding: 0.65rem 0.8rem;
             font-size: 0.78rem;
             margin-top: 0.75rem;
+            margin-bottom: 0.5rem;
             overflow-wrap: anywhere;
         }
 
@@ -203,23 +208,38 @@
             <div class="login-banner">
                 <span class="login-badge">WHRIS Mobile</span>
                 <h1 class="login-title">Welcome</h1>
-                <p class="login-subtitle">Enter your Mobile Code to continue.</p>
+                <p class="login-subtitle">Enter your Mobile Code and Biometric ID Number to continue.</p>
             </div>
 
             <div class="login-body">
                 <form id="loginCodeForm" asp-action="Index" method="post">
                     @Html.AntiForgeryToken()
 
-                    <label asp-for="Code" class="code-label"></label>
-                    <input asp-for="Code"
-                           type="text"
-                           autocomplete="off"
-                           autocapitalize="characters"
-                           spellcheck="false"
-                           enterkeyhint="go"
-                           class="code-input"
-                           placeholder="Enter Mobile Code (e.g. 123456)" />
-                    <span asp-validation-for="Code" class="validation-msg"></span>
+                    <div class="field-group">
+                        <label asp-for="Code" class="code-label"></label>
+                        <input asp-for="Code"
+                               type="text"
+                               autocomplete="off"
+                               autocapitalize="characters"
+                               spellcheck="false"
+                               enterkeyhint="next"
+                               class="code-input"
+                               placeholder="Enter Mobile Code (e.g. 123456)" />
+                        <span asp-validation-for="Code" class="validation-msg"></span>
+                    </div>
+
+                    <div class="field-group">
+                        <label asp-for="BiometricIdNumber" class="code-label"></label>
+                        <input asp-for="BiometricIdNumber"
+                               type="text"
+                               autocomplete="off"
+                               autocapitalize="characters"
+                               spellcheck="false"
+                               enterkeyhint="go"
+                               class="code-input"
+                               placeholder="Enter Biometric ID Number" />
+                        <span asp-validation-for="BiometricIdNumber" class="validation-msg"></span>
+                    </div>
 
                     @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
                     {

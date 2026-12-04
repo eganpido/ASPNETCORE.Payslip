@@ -622,7 +622,7 @@
 
             @foreach (var item in Model.Records)
             {
-                var totalEarnings = item.GrossIncome + item.TotalOtherIncomeNonTaxable;
+                var totalEarnings = item.GrossIncome + item.TotalOtherIncomeNonTaxable + item.TotalTardyAmount;
                 var totalAllDeductions = item.TotalDeduction + item.TotalOtherDeduction + item.TotalTardyAmount + item.TotalAbsentAmount;
 
                 <!-- Emerald Net Pay Hero Card -->
@@ -701,10 +701,20 @@
                                         <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalSpecialHolidayNightHours.ToString("N2")</td>
                                         <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalSpecialHolidayNightAmount.ToString("N2")</td>
                                     </tr>
+                                    @{
+                                        var totalOvertimeHours = item.TotalRegularOvertimeHours
+                                        + item.TotalLegalHolidayOvertimeHours
+                                        + item.TotalSpecialHolidayOvertimeHours;
+
+                                        var totalOvertimeAmount = item.TotalRegularOvertimeAmount
+                                        + item.TotalLegalHolidayOvertimeAmount
+                                        + item.TotalSpecialHolidayOvertimeAmount;
+                                    }
+
                                     <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
                                         <td style="padding: 0.35rem 0.25rem;">Overtime</td>
-                                        <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalRegularOvertimeHours.ToString("N2")</td>
-                                        <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalRegularOvertimeAmount.ToString("N2")</td>
+                                        <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@totalOvertimeHours.ToString("N2")</td>
+                                        <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@totalOvertimeAmount.ToString("N2")</td>
                                     </tr>
                                     <tr>
                                         <td style="padding: 0.35rem 0.25rem;">Restday</td>

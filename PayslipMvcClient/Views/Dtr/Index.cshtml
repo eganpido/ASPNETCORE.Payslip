@@ -17,6 +17,8 @@
         --accent-emerald-soft: #34d399;
         --warn-amber: #fbbf24;
         --deduction-red: #f87171;
+        --skel-base: rgba(255, 255, 255, 0.06);
+        --skel-highlight: rgba(255, 255, 255, 0.14);
     }
 
     .dtr-shell {
@@ -87,6 +89,11 @@
             outline: none;
             border-color: var(--accent-green);
             box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+        }
+
+        .dtr-select-dark:disabled {
+            opacity: 0.65;
+            cursor: wait;
         }
 
     .dtr-hero-card {
@@ -168,47 +175,6 @@
         color: var(--text-muted-dark);
         margin: 0 0 0.65rem 0.15rem;
     }
-
-    .dtr-summary-card {
-        background-color: var(--bg-card);
-        border: 1px solid var(--border-dark);
-        border-radius: 1rem;
-        overflow: hidden;
-        margin-bottom: 1.25rem;
-    }
-
-    .dtr-summary-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        padding: 0.75rem 1rem;
-        border-bottom: 1px solid var(--border-dark);
-        font-size: 0.84rem;
-    }
-
-        .dtr-summary-row:last-child {
-            border-bottom: 0;
-        }
-
-        .dtr-summary-row.total-row {
-            background-color: var(--bg-total-row);
-            font-weight: 700;
-        }
-
-    .dtr-summary-val {
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
-
-        .dtr-summary-val.accent {
-            color: var(--accent-green-soft);
-        }
-
-        .dtr-summary-val.warn {
-            color: var(--deduction-red);
-        }
 
     /* Cooler Daily Logs Styling */
     .dtr-entry-list {
@@ -416,9 +382,202 @@
         font-size: 0.78rem;
         color: var(--text-muted-dark);
     }
+
+    /* Skeleton Shimmer Styles */
+    .dtr-skeleton-wrap {
+        display: none;
+    }
+
+    .dtr-shell.is-dtr-loading .dtr-skeleton-wrap {
+        display: block;
+    }
+
+    .dtr-shell.is-dtr-loading .dtr-content {
+        display: none;
+    }
+
+    .dtr-skel-bar {
+        position: relative;
+        overflow: hidden;
+        background: var(--skel-base);
+        border-radius: 0.5rem;
+    }
+
+        .dtr-skel-bar::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient( 90deg, transparent 0%, var(--skel-highlight) 50%, transparent 100% );
+            animation: dtrSkeletonShimmer 1.35s ease-in-out infinite;
+        }
+
+    .dtr-hero-skeleton {
+        background: linear-gradient(135deg, rgba(25, 135, 84, 0.45) 0%, rgba(16, 185, 129, 0.35) 55%, rgba(5, 150, 105, 0.45) 100%);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        border-radius: 1.15rem;
+        padding: 1.2rem 1.25rem;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 12px 28px rgba(16, 185, 129, 0.1);
+    }
+
+        .dtr-hero-skeleton .dtr-skel-bar {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+            .dtr-hero-skeleton .dtr-skel-bar::after {
+                background: linear-gradient( 90deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100% );
+            }
+
+    .dtr-skel-hero-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.55rem;
+    }
+
+    .dtr-skel-pill {
+        width: 6.5rem;
+        height: 0.9rem;
+        border-radius: 999px;
+    }
+
+    .dtr-skel-badge {
+        width: 6rem;
+        height: 1.3rem;
+        border-radius: 0.45rem;
+    }
+
+    .dtr-skel-hours {
+        width: 10.5rem;
+        height: 2rem;
+        border-radius: 0.65rem;
+        margin-bottom: 0.45rem;
+    }
+
+    .dtr-skel-days {
+        width: 7.5rem;
+        height: 0.85rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .dtr-skel-divider {
+        border: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        margin: 0 0 0.8rem;
+    }
+
+    .dtr-skel-emp-name {
+        width: 11.5rem;
+        height: 0.95rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .dtr-skel-emp-sub {
+        width: 9rem;
+        height: 0.75rem;
+        margin-bottom: 0.55rem;
+    }
+
+    .dtr-skel-emp-meta {
+        width: 14.5rem;
+        height: 0.72rem;
+    }
+
+    .dtr-skel-section {
+        width: 7rem;
+        height: 0.75rem;
+        margin: 0 0 0.65rem 0.15rem;
+    }
+
+    .dtr-skel-day-card {
+        background: linear-gradient(180deg, rgba(35, 38, 43, 0.94) 0%, rgba(28, 30, 33, 0.99) 100%);
+        border: 1px solid var(--border-dark);
+        border-left: 3px solid rgba(16, 185, 129, 0.45);
+        border-radius: 1rem;
+        padding: 0.95rem 1rem;
+    }
+
+    .dtr-skel-day-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-bottom: 0.65rem;
+        margin-bottom: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .dtr-skel-date {
+        width: 8.5rem;
+        height: 0.95rem;
+    }
+
+    .dtr-skel-tag {
+        width: 4.5rem;
+        height: 1.25rem;
+        border-radius: 999px;
+    }
+
+    .dtr-skel-times-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+
+    @@media (min-width: 576px) {
+        .dtr-skel-times-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    .dtr-skel-slot {
+        background-color: rgba(18, 18, 18, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 0.65rem;
+        padding: 0.45rem 0.6rem;
+    }
+
+    .dtr-skel-slot-lbl {
+        width: 3.2rem;
+        height: 0.6rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .dtr-skel-slot-val {
+        width: 4.2rem;
+        height: 0.8rem;
+    }
+
+    .dtr-skel-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.7rem;
+        padding-top: 0.65rem;
+        border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .dtr-skel-chip {
+        width: 4.4rem;
+        height: 1.35rem;
+        border-radius: 0.5rem;
+    }
+
+    @@keyframes dtrSkeletonShimmer {
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .dtr-skel-bar::after {
+            animation: none;
+        }
+    }
 </style>
 
-<div class="dtr-shell">
+<div id="dtrShell" class="dtr-shell is-dtr-loading">
     <div class="dtr-top-bar">
         <h1 class="dtr-title">Daily Time Record</h1>
         <a asp-controller="Home" asp-action="Logout" class="btn-logoff">Log-off</a>
@@ -427,187 +586,288 @@
     <form id="dtrForm" asp-action="Index" method="post" class="dtr-selector-wrap">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="Code" />
+        <input type="hidden" id="SelectedDtrIdHidden" name="SelectedDtrId" value="@Model.SelectedDtrId" />
 
-        <select asp-for="SelectedDtrId"
+        <select id="SelectedDtrId"
+                name="SelectedDtrIdSelect"
+                asp-for="SelectedDtrId"
                 asp-items="Model.DtrOptions"
-                onchange="submitDtrForm()"
                 aria-label="DTR Period"
                 class="dtr-select-dark">
         </select>
     </form>
 
-    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
-    {
-        <div class="dtr-alert-warn" role="alert">
-            @Model.ErrorMessage
-        </div>
-    }
-
-    @if (Model.Records.Any())
-    {
-        var header = Model.Records.First();
-        var totalRegular = Model.Records.Sum(r => r.RegularHours);
-        var totalNight = Model.Records.Sum(r => r.NightHours);
-        var totalOT = Model.Records.Sum(r => r.OvertimeHours);
-        var totalOTNight = Model.Records.Sum(r => r.OvertimeNightHours);
-        var totalGross = Model.Records.Sum(r => r.GrossTotalHours);
-        var totalLate = Model.Records.Sum(r => r.TardyLateHours);
-        var totalUndertime = Model.Records.Sum(r => r.TardyUndertimeHours);
-        var totalNet = Model.Records.Sum(r => r.NetTotalHours);
-
-        var totalNetDays = totalNet / 8m;
-
-        <div class="dtr-hero-card">
-            <div class="dtr-hero-top">
-                <span class="dtr-hero-label">Net Total Hours</span>
-                <span class="dtr-badge">@(header.DTRNumber ?? header.DTRId.ToString())</span>
+    <!-- Skeleton Loading State -->
+    <div id="dtrSkeleton" class="dtr-skeleton-wrap" aria-hidden="true">
+        <div class="dtr-hero-skeleton">
+            <div class="dtr-skel-hero-top">
+                <div class="dtr-skel-bar dtr-skel-pill"></div>
+                <div class="dtr-skel-bar dtr-skel-badge"></div>
             </div>
-
-            <div class="dtr-hero-hours">@totalNet.ToString("N2") hrs</div>
-            <div style="font-size: 0.85rem; font-weight: 600; color: rgba(255, 255, 255, 0.92); margin-top: -0.55rem; margin-bottom: 0.85rem; font-variant-numeric: tabular-nums;">
-                @totalNetDays.ToString("N2") @(Math.Abs(totalNetDays - 1m) < 0.005m ? "day" : "days") <span style="font-weight: 400; font-size: 0.75rem; opacity: 0.85;">(8 hrs = 1 day)</span>
-            </div>
-
-            <hr class="dtr-hero-divider" />
-
-            <div class="dtr-emp-name">@header.FullName</div>
-            <div class="dtr-emp-sub">@header.Department • @header.Position</div>
-            <div class="dtr-emp-meta">
-                <span>@(header.DateStart ?? "N/A") - @(header.DateEnd ?? "N/A")</span>
-                <span>•</span>
-                <span>Code: @Model.Code</span>
-            </div>
+            <div class="dtr-skel-bar dtr-skel-hours"></div>
+            <div class="dtr-skel-bar dtr-skel-days"></div>
+            <hr class="dtr-skel-divider" />
+            <div class="dtr-skel-bar dtr-skel-emp-name"></div>
+            <div class="dtr-skel-bar dtr-skel-emp-sub"></div>
+            <div class="dtr-skel-bar dtr-skel-emp-meta"></div>
         </div>
 
-        @*  <div class="dtr-section-heading">Hours Summary</div>
-        <div class="dtr-summary-card">
-            <div class="dtr-summary-row">
-                <span>Regular Hours</span>
-                <span class="dtr-summary-val">@totalRegular.ToString("N2")</span>
-            </div>
-            <div class="dtr-summary-row">
-                <span>Night Hours</span>
-                <span class="dtr-summary-val">@totalNight.ToString("N2")</span>
-            </div>
-            <div class="dtr-summary-row">
-                <span>Overtime Hours</span>
-                <span class="dtr-summary-val">@totalOT.ToString("N2")</span>
-            </div>
-            <div class="dtr-summary-row">
-                <span>Overtime Night Hours</span>
-                <span class="dtr-summary-val">@totalOTNight.ToString("N2")</span>
-            </div>
-            <div class="dtr-summary-row">
-                <span>Gross Total Hours</span>
-                <span class="dtr-summary-val">@totalGross.ToString("N2")</span>
-            </div>
-            <div class="dtr-summary-row">
-                <span>Tardy Late Hours</span>
-                <span class="dtr-summary-val warn">@totalLate.ToString("N2")</span>
-            </div>
-            <div class="dtr-summary-row">
-                <span>Tardy Undertime Hours</span>
-                <span class="dtr-summary-val warn">@totalUndertime.ToString("N2")</span>
-            </div>
-            <div class="dtr-summary-row total-row">
-                <span>Net Total Hours</span>
-                <span class="dtr-summary-val accent">@totalNet.ToString("N2")</span>
-            </div>
-        </div> *@
-
-        <div class="dtr-section-heading">Daily Logs (@Model.Records.Count)</div>
+        <div class="dtr-skel-bar dtr-skel-section"></div>
         <div class="dtr-entry-list">
-            @foreach (var row in Model.Records)
+            @for (var i = 0; i < 3; i++)
             {
-                var parsedOk = DateTime.TryParse(row.Date, out var parsedDate);
-                var dayName = parsedOk ? parsedDate.ToString("dddd") : string.Empty;
-                var cardStateClass = row.Absent ? "is-absent" : (row.RestDay ? "is-restday" : string.Empty);
-                var hasOvertime = row.OvertimeHours > 0 || row.OvertimeNightHours > 0;
-
-                <div class="dtr-day-card @cardStateClass">
-                    <div class="dtr-day-header">
-                        <div class="dtr-date-group">
-                            <span class="dtr-date-text">@(row.Date ?? "-")</span>
-                            @if (!string.IsNullOrWhiteSpace(dayName))
-                            {
-                                <span class="dtr-weekday-pill">@dayName</span>
-                            }
+                <div class="dtr-skel-day-card">
+                    <div class="dtr-skel-day-head">
+                        <div class="dtr-skel-bar dtr-skel-date"></div>
+                        <div class="dtr-skel-bar dtr-skel-tag"></div>
+                    </div>
+                    <div class="dtr-skel-times-grid">
+                        <div class="dtr-skel-slot">
+                            <div class="dtr-skel-bar dtr-skel-slot-lbl"></div>
+                            <div class="dtr-skel-bar dtr-skel-slot-val"></div>
                         </div>
-
-                        <div class="dtr-tags">
-                            @if (!string.IsNullOrWhiteSpace(row.DayType))
-                            {
-                                <span class="dtr-tag">@row.DayType</span>
-                            }
-                            @if (row.RestDay)
-                            {
-                                <span class="dtr-tag rest">Rest Day</span>
-                            }
-                            @if (row.OfficialBusiness)
-                            {
-                                <span class="dtr-tag ob">Official Business</span>
-                            }
-                            @if (row.OnLeave)
-                            {
-                                <span class="dtr-tag leave">On Leave</span>
-                            }
-                            @if (row.Absent)
-                            {
-                                <span class="dtr-tag absent">Absent</span>
-                            }
+                        <div class="dtr-skel-slot">
+                            <div class="dtr-skel-bar dtr-skel-slot-lbl"></div>
+                            <div class="dtr-skel-bar dtr-skel-slot-val"></div>
+                        </div>
+                        <div class="dtr-skel-slot">
+                            <div class="dtr-skel-bar dtr-skel-slot-lbl"></div>
+                            <div class="dtr-skel-bar dtr-skel-slot-val"></div>
+                        </div>
+                        <div class="dtr-skel-slot">
+                            <div class="dtr-skel-bar dtr-skel-slot-lbl"></div>
+                            <div class="dtr-skel-bar dtr-skel-slot-val"></div>
                         </div>
                     </div>
-
-                    <div class="dtr-times-grid">
-                        <div class="dtr-time-slot">
-                            <div class="dtr-slot-label">Time In 1</div>
-                            <div class="dtr-slot-val">@(string.IsNullOrWhiteSpace(row.TimeIn1) ? "-" : row.TimeIn1)</div>
-                        </div>
-                        <div class="dtr-time-slot">
-                            <div class="dtr-slot-label">Time Out 1</div>
-                            <div class="dtr-slot-val">@(string.IsNullOrWhiteSpace(row.TimeOut1) ? "-" : row.TimeOut1)</div>
-                        </div>
-                        <div class="dtr-time-slot">
-                            <div class="dtr-slot-label">Time In 2</div>
-                            <div class="dtr-slot-val">@(string.IsNullOrWhiteSpace(row.TimeIn2) ? "-" : row.TimeIn2)</div>
-                        </div>
-                        <div class="dtr-time-slot">
-                            <div class="dtr-slot-label">Time Out 2</div>
-                            <div class="dtr-slot-val">@(string.IsNullOrWhiteSpace(row.TimeOut2) ? "-" : row.TimeOut2)</div>
-                        </div>
-                    </div>
-
-                    <div class="dtr-metrics-bar">
-                        <span class="dtr-metric-chip">Reg: <strong>@row.RegularHours.ToString("N2")</strong></span>
-                        <span class="dtr-metric-chip">Night: <strong>@row.NightHours.ToString("N2")</strong></span>
-                        <span class="dtr-metric-chip @(hasOvertime ? "ot-chip" : string.Empty)">OT: <strong>@row.OvertimeHours.ToString("N2")</strong></span>
-                        <span class="dtr-metric-chip @(hasOvertime ? "ot-chip" : string.Empty)">OT Night: <strong>@row.OvertimeNightHours.ToString("N2")</strong></span>
-                        <span class="dtr-metric-chip">Late: <strong>@row.TardyLateHours.ToString("N2")</strong></span>
-                        <span class="dtr-metric-chip">UT: <strong>@row.TardyUndertimeHours.ToString("N2")</strong></span>
-                        <span class="dtr-metric-chip net-chip">Net: <strong>@row.NetTotalHours.ToString("N2")</strong></span>
+                    <div class="dtr-skel-chips">
+                        <div class="dtr-skel-bar dtr-skel-chip"></div>
+                        <div class="dtr-skel-bar dtr-skel-chip"></div>
+                        <div class="dtr-skel-bar dtr-skel-chip"></div>
+                        <div class="dtr-skel-bar dtr-skel-chip"></div>
                     </div>
                 </div>
             }
         </div>
+    </div>
 
-        @if (!string.IsNullOrWhiteSpace(header.Remarks))
+    <!-- Actual DTR Content -->
+    <div class="dtr-content">
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
         {
-            <div class="dtr-remarks-box">
-                <strong>Remarks:</strong> @header.Remarks
+            <div class="dtr-alert-warn" role="alert">
+                @Model.ErrorMessage
             </div>
         }
-    }
+
+        @if (Model.Records.Any())
+        {
+            var header = Model.Records.First();
+            var totalRegular = Model.Records.Sum(r => r.RegularHours);
+            var totalNight = Model.Records.Sum(r => r.NightHours);
+            var totalOT = Model.Records.Sum(r => r.OvertimeHours);
+            var totalOTNight = Model.Records.Sum(r => r.OvertimeNightHours);
+            var totalGross = Model.Records.Sum(r => r.GrossTotalHours);
+            var totalLate = Model.Records.Sum(r => r.TardyLateHours);
+            var totalUndertime = Model.Records.Sum(r => r.TardyUndertimeHours);
+            var totalNet = Model.Records.Sum(r => r.NetTotalHours);
+
+            var totalNetDays = totalNet / 8m;
+
+            <div class="dtr-hero-card">
+                <div class="dtr-hero-top">
+                    <span class="dtr-hero-label">Net Total Hours</span>
+                    <span class="dtr-badge">@(header.DTRNumber ?? header.DTRId.ToString())</span>
+                </div>
+
+                <div class="dtr-hero-hours">@totalNet.ToString("N2") hrs</div>
+                <div style="font-size: 0.85rem; font-weight: 600; color: rgba(255, 255, 255, 0.92); margin-top: -0.55rem; margin-bottom: 0.85rem; font-variant-numeric: tabular-nums;">
+                    @totalNetDays.ToString("N2") @(Math.Abs(totalNetDays - 1m) < 0.005m ? "day" : "days") <span style="font-weight: 400; font-size: 0.75rem; opacity: 0.85;">(8 hrs = 1 day)</span>
+                </div>
+
+                <hr class="dtr-hero-divider" />
+
+                <div class="dtr-emp-name">@header.FullName</div>
+                <div class="dtr-emp-sub">@header.Department • @header.Position</div>
+                <div class="dtr-emp-meta">
+                    <span>@(header.DateStart ?? "N/A") - @(header.DateEnd ?? "N/A")</span>
+                    <span>•</span>
+                    <span>Code: @Model.Code</span>
+                </div>
+            </div>
+
+            <div class="dtr-section-heading">Daily Logs (@Model.Records.Count)</div>
+            <div class="dtr-entry-list">
+                @foreach (var row in Model.Records)
+                {
+                    var parsedOk = DateTime.TryParse(row.Date, out var parsedDate);
+                    var dayName = parsedOk ? parsedDate.ToString("dddd") : string.Empty;
+                    var cardStateClass = row.Absent ? "is-absent" : (row.RestDay ? "is-restday" : string.Empty);
+                    var hasOvertime = row.OvertimeHours > 0 || row.OvertimeNightHours > 0;
+
+                    <div class="dtr-day-card @cardStateClass">
+                        <div class="dtr-day-header">
+                            <div class="dtr-date-group">
+                                <span class="dtr-date-text">@(row.Date ?? "-")</span>
+                                @if (!string.IsNullOrWhiteSpace(dayName))
+                                {
+                                    <span class="dtr-weekday-pill">@dayName</span>
+                                }
+                            </div>
+
+                            <div class="dtr-tags">
+                                @if (!string.IsNullOrWhiteSpace(row.DayType))
+                                {
+                                    <span class="dtr-tag">@row.DayType</span>
+                                }
+                                @if (row.RestDay)
+                                {
+                                    <span class="dtr-tag rest">Rest Day</span>
+                                }
+                                @if (row.OfficialBusiness)
+                                {
+                                    <span class="dtr-tag ob">Official Business</span>
+                                }
+                                @if (row.OnLeave)
+                                {
+                                    <span class="dtr-tag leave">On Leave</span>
+                                }
+                                @if (row.Absent)
+                                {
+                                    <span class="dtr-tag absent">Absent</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="dtr-times-grid">
+                            <div class="dtr-time-slot">
+                                <div class="dtr-slot-label">Time In 1</div>
+                                <div class="dtr-slot-val">@(string.IsNullOrWhiteSpace(row.TimeIn1) ? "-" : row.TimeIn1)</div>
+                            </div>
+                            <div class="dtr-time-slot">
+                                <div class="dtr-slot-label">Time Out 1</div>
+                                <div class="dtr-slot-val">@(string.IsNullOrWhiteSpace(row.TimeOut1) ? "-" : row.TimeOut1)</div>
+                            </div>
+                            <div class="dtr-time-slot">
+                                <div class="dtr-slot-label">Time In 2</div>
+                                <div class="dtr-slot-val">@(string.IsNullOrWhiteSpace(row.TimeIn2) ? "-" : row.TimeIn2)</div>
+                            </div>
+                            <div class="dtr-time-slot">
+                                <div class="dtr-slot-label">Time Out 2</div>
+                                <div class="dtr-slot-val">@(string.IsNullOrWhiteSpace(row.TimeOut2) ? "-" : row.TimeOut2)</div>
+                            </div>
+                        </div>
+
+                        <div class="dtr-metrics-bar">
+                            <span class="dtr-metric-chip">Reg: <strong>@row.RegularHours.ToString("N2")</strong></span>
+                            <span class="dtr-metric-chip">Night: <strong>@row.NightHours.ToString("N2")</strong></span>
+                            <span class="dtr-metric-chip @(hasOvertime ? "ot-chip" : string.Empty)">OT: <strong>@row.OvertimeHours.ToString("N2")</strong></span>
+                            <span class="dtr-metric-chip @(hasOvertime ? "ot-chip" : string.Empty)">OT Night: <strong>@row.OvertimeNightHours.ToString("N2")</strong></span>
+                            <span class="dtr-metric-chip">Late: <strong>@row.TardyLateHours.ToString("N2")</strong></span>
+                            <span class="dtr-metric-chip">UT: <strong>@row.TardyUndertimeHours.ToString("N2")</strong></span>
+                            <span class="dtr-metric-chip net-chip">Net: <strong>@row.NetTotalHours.ToString("N2")</strong></span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(header.Remarks))
+            {
+                <div class="dtr-remarks-box">
+                    <strong>Remarks:</strong> @header.Remarks
+                </div>
+            }
+        }
+    </div>
 </div>
 
 <script>
-    function submitDtrForm() {
-        const form = document.getElementById('dtrForm');
-        const select = document.getElementById('SelectedDtrId');
-        if (select) {
-            select.disabled = true;
+    (function () {
+        const SKELETON_DELAY_MS = 1000;
+        let initialTimer = null;
+        let submitTimer = null;
+
+        function showDtrSkeleton() {
+            const shell = document.getElementById('dtrShell');
+            const skeleton = document.getElementById('dtrSkeleton');
+            const content = document.querySelector('#dtrShell .dtr-content');
+
+            if (shell) shell.classList.add('is-dtr-loading');
+            if (skeleton) skeleton.style.setProperty('display', 'block', 'important');
+            if (content) content.style.setProperty('display', 'none', 'important');
         }
-        if (form) {
-            form.submit();
+
+        function hideDtrSkeleton() {
+            const shell = document.getElementById('dtrShell');
+            const skeleton = document.getElementById('dtrSkeleton');
+            const content = document.querySelector('#dtrShell .dtr-content');
+
+            if (shell) shell.classList.remove('is-dtr-loading');
+            if (skeleton) skeleton.style.removeProperty('display');
+            if (content) content.style.removeProperty('display');
         }
-    }
+
+        function submitDtrForm() {
+            const form = document.getElementById('dtrForm');
+            const select = document.getElementById('SelectedDtrId');
+            const hidden = document.getElementById('SelectedDtrIdHidden');
+
+            if (initialTimer) {
+                clearTimeout(initialTimer);
+                initialTimer = null;
+            }
+            if (submitTimer) {
+                clearTimeout(submitTimer);
+                submitTimer = null;
+            }
+
+            if (select && hidden) {
+                hidden.value = select.value;
+            }
+
+            showDtrSkeleton();
+
+            if (select) {
+                select.disabled = true;
+            }
+
+            if (form) {
+                submitTimer = setTimeout(function () {
+                    if (select) {
+                        select.disabled = false;
+                    }
+                    form.submit();
+                }, SKELETON_DELAY_MS);
+            }
+        }
+
+        function startInitialDtrSkeleton() {
+            showDtrSkeleton();
+            if (initialTimer) {
+                clearTimeout(initialTimer);
+            }
+            initialTimer = setTimeout(function () {
+                hideDtrSkeleton();
+                initialTimer = null;
+            }, SKELETON_DELAY_MS);
+        }
+
+        showDtrSkeleton();
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const select = document.getElementById('SelectedDtrId');
+            if (select) {
+                select.disabled = false;
+                select.addEventListener('change', submitDtrForm);
+            }
+            startInitialDtrSkeleton();
+        });
+
+        window.addEventListener('pageshow', function () {
+            const select = document.getElementById('SelectedDtrId');
+            if (select) {
+                select.disabled = false;
+            }
+            startInitialDtrSkeleton();
+        });
+    })();
 </script>

@@ -23,6 +23,8 @@
             --accent-green: #22c55e;
             --accent-green-soft: #4ade80;
             --deduction-red: #f87171;
+            --skel-base: rgba(255, 255, 255, 0.06);
+            --skel-highlight: rgba(255, 255, 255, 0.14);
         }
 
         *, *::before, *::after {
@@ -119,6 +121,11 @@
                 outline: none;
                 border-color: var(--accent-green);
                 box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+            }
+
+            .payroll-select-dark:disabled {
+                opacity: 0.65;
+                cursor: wait;
             }
 
         .net-hero-card {
@@ -332,6 +339,159 @@
             color: var(--text-muted-dark);
         }
 
+        /* Skeleton Shimmer Styles */
+        .skeleton-wrap {
+            display: none;
+        }
+
+        body.is-loading .skeleton-wrap {
+            display: block;
+        }
+
+        body.is-loading .payslip-content {
+            display: none;
+        }
+
+        .skel-bar {
+            position: relative;
+            overflow: hidden;
+            background: var(--skel-base);
+            border-radius: 0.5rem;
+        }
+
+            .skel-bar::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                transform: translateX(-100%);
+                background: linear-gradient( 90deg, transparent 0%, var(--skel-highlight) 50%, transparent 100% );
+                animation: skeletonShimmer 1.35s ease-in-out infinite;
+            }
+
+        .net-hero-skeleton {
+            background: linear-gradient(135deg, rgba(25, 135, 84, 0.45) 0%, rgba(16, 185, 129, 0.35) 55%, rgba(5, 150, 105, 0.45) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 1.15rem;
+            padding: 1.25rem;
+            margin-bottom: 1.35rem;
+            box-shadow: 0 12px 28px rgba(16, 185, 129, 0.1);
+        }
+
+            .net-hero-skeleton .skel-bar {
+                background: rgba(255, 255, 255, 0.14);
+            }
+
+                .net-hero-skeleton .skel-bar::after {
+                    background: linear-gradient( 90deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100% );
+                }
+
+        .skel-hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.65rem;
+        }
+
+        .skel-pill {
+            width: 5.5rem;
+            height: 0.95rem;
+            border-radius: 999px;
+        }
+
+        .skel-badge {
+            width: 6.5rem;
+            height: 1.35rem;
+            border-radius: 0.45rem;
+        }
+
+        .skel-net-amount {
+            width: 12.5rem;
+            height: 2.25rem;
+            border-radius: 0.65rem;
+            margin-bottom: 1rem;
+        }
+
+        .skel-divider {
+            border: 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 0 0 0.9rem;
+        }
+
+        .skel-emp-name {
+            width: 11rem;
+            height: 1rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .skel-emp-company {
+            width: 8rem;
+            height: 0.78rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .skel-emp-meta {
+            width: 14rem;
+            height: 0.72rem;
+        }
+
+        .skel-section-title {
+            width: 6rem;
+            height: 0.75rem;
+            margin: 0 0 0.65rem 0.15rem;
+        }
+
+        .skel-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.9rem 1.05rem;
+            border-bottom: 1px solid var(--border-dark);
+        }
+
+            .skel-row:last-child {
+                border-bottom: 0;
+            }
+
+            .skel-row.total-skel {
+                background-color: rgba(23, 42, 58, 0.65);
+            }
+
+        .skel-label-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            flex: 1;
+        }
+
+        .skel-line-main {
+            height: 0.85rem;
+            width: 58%;
+        }
+
+        .skel-line-sub {
+            height: 0.68rem;
+            width: 34%;
+        }
+
+        .skel-val {
+            height: 0.9rem;
+            width: 5.2rem;
+            flex-shrink: 0;
+        }
+
+        @@keyframes skeletonShimmer {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        @@media (prefers-reduced-motion: reduce) {
+            .skel-bar::after {
+                animation: none;
+            }
+        }
+
         /* Tablets & larger viewports */
         @@media (min-width: 768px) {
             .payslip-shell {
@@ -346,17 +506,19 @@
                 padding: 0.75rem 0.65rem 1.75rem;
             }
 
-            .net-hero-card {
+            .net-hero-card,
+            .net-hero-skeleton {
                 padding: 1rem;
             }
 
-            .ledger-row {
+            .ledger-row,
+            .skel-row {
                 padding: 0.78rem 0.85rem;
             }
         }
     </style>
 </head>
-<body>
+<body class="is-loading">
     <div class="payslip-shell">
         <!-- Top Header -->
         <div class="top-bar">
@@ -371,264 +533,422 @@
 
             <select asp-for="SelectedPayrollId"
                     asp-items="Model.PayrollOptions"
-                    onchange="submitPayslipForm()"
                     aria-label="Payroll Number"
                     class="payroll-select-dark">
             </select>
         </form>
 
-        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
-        {
-            <div class="alert-dark-warn" role="alert">
-                @Model.ErrorMessage
-            </div>
-        }
-
-        @foreach (var item in Model.Records)
-        {
-            var totalEarnings = item.GrossIncome + item.TotalOtherIncomeNonTaxable;
-            var totalAllDeductions = item.TotalDeduction + item.TotalOtherDeduction + item.TotalTardyAmount + item.TotalAbsentAmount;
-
-            <!-- Emerald Net Pay Hero Card -->
-            <div class="net-hero-card">
-                <div class="net-hero-top">
-                    <span class="net-hero-label">Net Pay</span>
-                    <span class="payroll-badge">@(item.PayrollNumber ?? item.PayrollId.ToString())</span>
+        <!-- Skeleton Loading State -->
+        <div id="payslipSkeleton" class="skeleton-wrap" aria-hidden="true">
+            <div class="net-hero-skeleton">
+                <div class="skel-hero-top">
+                    <div class="skel-bar skel-pill"></div>
+                    <div class="skel-bar skel-badge"></div>
                 </div>
-
-                <div class="net-hero-amount">₱@item.NetIncome.ToString("N2")</div>
-
-                <hr class="net-hero-divider" />
-
-                <div class="emp-name">@item.FullName</div>
-                <div class="emp-company">@item.Company</div>
-                <div class="emp-meta">
-                    <span>@(item.PayrollNumber ?? "PAYROLL")</span>
-                    <span>•</span>
-                    <span>@(item.PayrollDate?.ToString("MMMM dd, yyyy") ?? "N/A")</span>
-                    <span>•</span>
-                    <span>Code: @Model.Code</span>
-                </div>
+                <div class="skel-bar skel-net-amount"></div>
+                <hr class="skel-divider" />
+                <div class="skel-bar skel-emp-name"></div>
+                <div class="skel-bar skel-emp-company"></div>
+                <div class="skel-bar skel-emp-meta"></div>
             </div>
 
-            <!-- Earnings Card -->
-            <div class="section-heading">Earnings</div>
+            <div class="skel-bar skel-section-title"></div>
             <div class="ledger-card">
-                <div class="ledger-row">
-                    <div class="ledger-label-wrap">
-                        <div class="ledger-title">Basic Salary</div>
-                        <div class="ledger-sub">@item.TotalWorkingHours.ToString("N2") hrs</div>
+                <div class="skel-row">
+                    <div class="skel-label-col">
+                        <div class="skel-bar skel-line-main" style="width: 46%;"></div>
+                        <div class="skel-bar skel-line-sub" style="width: 28%;"></div>
                     </div>
-                    <div class="ledger-amount">₱@item.BasicSalary.ToString("N2")</div>
+                    <div class="skel-bar skel-val"></div>
                 </div>
-
-                <div class="ledger-row" style="display: block;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
-                        <div class="ledger-label-wrap">
-                            <div class="ledger-title">Other Salary (OT/Holiday)</div>
-                        </div>
-                        <div class="ledger-amount">₱@item.OtherSalary.ToString("N2")</div>
+                <div class="skel-row">
+                    <div class="skel-label-col">
+                        <div class="skel-bar skel-line-main" style="width: 62%;"></div>
+                        <div class="skel-bar skel-line-sub" style="width: 40%;"></div>
                     </div>
-
-                    <div style="margin-top: 0.7rem; padding: 0.65rem 0.75rem; background-color: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 0.65rem; overflow-x: auto;">
-                        <table style="width: 100%; border-collapse: collapse; font-size: 0.76rem; font-variant-numeric: tabular-nums;">
-                            <thead>
-                                <tr style="color: #9ca3af; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-                                    <th style="text-align: left; font-weight: 600; padding: 0.2rem 0.25rem 0.4rem;">Breakdown</th>
-                                    <th style="text-align: center; font-weight: 600; padding: 0.2rem 0.25rem 0.4rem;">Hr(s)</th>
-                                    <th style="text-align: right; font-weight: 600; padding: 0.2rem 0.25rem 0.4rem;">Amount</th>
-                                </tr>
-                            </thead>
-                            <tbody style="color: #e5e7eb;">
-                                <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
-                                    <td style="padding: 0.35rem 0.25rem;">Legal Holiday</td>
-                                    <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalLegalHolidayWorkingHours.ToString("N2")</td>
-                                    <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalLegalHolidayWorkingAmount.ToString("N2")</td>
-                                </tr>
-                                <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
-                                    <td style="padding: 0.35rem 0.25rem;">Special Holiday</td>
-                                    <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalSpecialHolidayWorkingHours.ToString("N2")</td>
-                                    <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalSpecialHolidayWorkingAmount.ToString("N2")</td>
-                                </tr>
-                                <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
-                                    <td style="padding: 0.35rem 0.25rem;">Night Diff</td>
-                                    <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalRegularNightHours.ToString("N2")</td>
-                                    <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalRegularNightAmount.ToString("N2")</td>
-                                </tr>
-                                <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
-                                    <td style="padding: 0.35rem 0.25rem;">Legal Holiday Night</td>
-                                    <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalLegalHolidayNightHours.ToString("N2")</td>
-                                    <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalLegalHolidayNightAmount.ToString("N2")</td>
-                                </tr>
-                                <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
-                                    <td style="padding: 0.35rem 0.25rem;">Special Holiday Night</td>
-                                    <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalSpecialHolidayNightHours.ToString("N2")</td>
-                                    <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalSpecialHolidayNightAmount.ToString("N2")</td>
-                                </tr>
-                                <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
-                                    <td style="padding: 0.35rem 0.25rem;">Overtime</td>
-                                    <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalRegularOvertimeHours.ToString("N2")</td>
-                                    <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalRegularOvertimeAmount.ToString("N2")</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 0.35rem 0.25rem;">Restday</td>
-                                    <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalRegularRestdayHours.ToString("N2")</td>
-                                    <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.ComputedRegularRestdayAmount.ToString("N2")</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <div class="skel-bar skel-val" style="width: 4.5rem;"></div>
                 </div>
-
-                @if (item.TotalOtherIncomeTaxable != 0)
-                {
-                    <div class="ledger-row">
-                        <div class="ledger-label-wrap">
-                            <div class="ledger-title">Other Taxable Income</div>
-                        </div>
-                        <div class="ledger-amount">₱@item.TotalOtherIncomeTaxable.ToString("N2")</div>
+                <div class="skel-row">
+                    <div class="skel-label-col">
+                        <div class="skel-bar skel-line-main" style="width: 52%;"></div>
                     </div>
-                }
-
-                @if (item.TotalOtherIncomeNonTaxable != 0)
-                {
-                    <div class="ledger-row">
-                        <div class="ledger-label-wrap">
-                            <div class="ledger-title">Non-Taxable Income</div>
-                        </div>
-                        <div class="ledger-amount">₱@item.TotalOtherIncomeNonTaxable.ToString("N2")</div>
+                    <div class="skel-bar skel-val" style="width: 4.8rem;"></div>
+                </div>
+                <div class="skel-row total-skel">
+                    <div class="skel-label-col">
+                        <div class="skel-bar skel-line-main" style="width: 44%;"></div>
                     </div>
-                }
-
-                <div class="ledger-row total-row">
-                    <div class="ledger-label-wrap">
-                        <div class="ledger-title">Total Earnings</div>
-                    </div>
-                    <div class="ledger-amount earnings-total">₱@totalEarnings.ToString("N2")</div>
+                    <div class="skel-bar skel-val" style="width: 5.8rem;"></div>
                 </div>
             </div>
 
-            <!-- Overtime Breakdown -->
-            @if (!string.IsNullOrWhiteSpace(item.OtBreakdown))
-            {
-                <div class="section-heading">Overtime Breakdown</div>
-                <div class="breakdown-panel">@Html.Raw(item.OtBreakdown)</div>
-            }
-
-            <!-- Deductions Card -->
-            <div class="section-heading">Deductions</div>
+            <div class="skel-bar skel-section-title"></div>
             <div class="ledger-card">
-                <div class="ledger-row">
-                    <div class="ledger-label-wrap">
-                        <div class="ledger-title">Income Tax</div>
+                <div class="skel-row">
+                    <div class="skel-label-col">
+                        <div class="skel-bar skel-line-main" style="width: 35%;"></div>
                     </div>
-                    <div class="ledger-amount deduction">(₱@item.Tax.ToString("N2"))</div>
+                    <div class="skel-bar skel-val" style="width: 4.2rem;"></div>
                 </div>
-
-                <div class="ledger-row">
-                    <div class="ledger-label-wrap">
-                        <div class="ledger-title">SSS</div>
+                <div class="skel-row">
+                    <div class="skel-label-col">
+                        <div class="skel-bar skel-line-main" style="width: 24%;"></div>
                     </div>
-                    <div class="ledger-amount deduction">(₱@item.SSSContribution.ToString("N2"))</div>
+                    <div class="skel-bar skel-val" style="width: 4.4rem;"></div>
                 </div>
-
-                <div class="ledger-row">
-                    <div class="ledger-label-wrap">
-                        <div class="ledger-title">PhilHealth</div>
+                <div class="skel-row">
+                    <div class="skel-label-col">
+                        <div class="skel-bar skel-line-main" style="width: 42%;"></div>
                     </div>
-                    <div class="ledger-amount deduction">(₱@item.PHICContribution.ToString("N2"))</div>
+                    <div class="skel-bar skel-val" style="width: 3.9rem;"></div>
                 </div>
-
-                <div class="ledger-row">
-                    <div class="ledger-label-wrap">
-                        <div class="ledger-title">HDMF (Pag-IBIG)</div>
+                <div class="skel-row total-skel">
+                    <div class="skel-label-col">
+                        <div class="skel-bar skel-line-main" style="width: 48%;"></div>
                     </div>
-                    <div class="ledger-amount deduction">(₱@item.HDMFContribution.ToString("N2"))</div>
-                </div>
-
-                @if (item.TotalOtherDeduction != 0)
-                {
-                    <div class="ledger-row">
-                        <div class="ledger-label-wrap">
-                            <div class="ledger-title">Other Deductions</div>
-                        </div>
-                        <div class="ledger-amount deduction">(₱@item.TotalOtherDeduction.ToString("N2"))</div>
-                    </div>
-                }
-
-                @if (item.TotalTardyAmount != 0)
-                {
-                    <div class="ledger-row">
-                        <div class="ledger-label-wrap">
-                            <div class="ledger-title">Tardy</div>
-                        </div>
-                        <div class="ledger-amount deduction">(₱@item.TotalTardyAmount.ToString("N2"))</div>
-                    </div>
-                }
-
-                @if (item.TotalAbsentAmount != 0)
-                {
-                    <div class="ledger-row">
-                        <div class="ledger-label-wrap">
-                            <div class="ledger-title">Absent</div>
-                        </div>
-                        <div class="ledger-amount deduction">(₱@item.TotalAbsentAmount.ToString("N2"))</div>
-                    </div>
-                }
-
-                <div class="ledger-row total-row">
-                    <div class="ledger-label-wrap">
-                        <div class="ledger-title">Total Deductions</div>
-                    </div>
-                    <div class="ledger-amount deductions-total">(₱@totalAllDeductions.ToString("N2"))</div>
+                    <div class="skel-bar skel-val" style="width: 5.5rem;"></div>
                 </div>
             </div>
+        </div>
 
-            <!-- Optional Breakdowns -->
-            @if (!string.IsNullOrWhiteSpace(item.OtherIncomeNonTaxableBreakdown))
+        <!-- Actual Payslip Content -->
+        <div class="payslip-content">
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
             {
-                <div class="section-heading">Non-Taxable Income Breakdown</div>
-                <div class="breakdown-panel">@Html.Raw(item.OtherIncomeNonTaxableBreakdown)</div>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(item.OtherDeductionBreakdown))
-            {
-                <div class="section-heading">Other Deductions Breakdown</div>
-                <div class="breakdown-panel">@Html.Raw(item.OtherDeductionBreakdown)</div>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(item.LoanBalancesBreakdown))
-            {
-                <div class="section-heading">Loan Balances Breakdown (Total: ₱@item.LoanBalances.ToString("N2"))</div>
-                <div class="breakdown-panel">@Html.Raw(item.LoanBalancesBreakdown)</div>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(item.LeaveBalanceBreakdown))
-            {
-                <div class="section-heading">Leave Balances</div>
-                <div class="breakdown-panel">@Html.Raw(item.LeaveBalanceBreakdown)</div>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(item.Remarks))
-            {
-                <div class="remarks-box">
-                    <strong>Remarks:</strong> @item.Remarks
+                <div class="alert-dark-warn" role="alert">
+                    @Model.ErrorMessage
                 </div>
             }
-        }
+
+            @foreach (var item in Model.Records)
+            {
+                var totalEarnings = item.GrossIncome + item.TotalOtherIncomeNonTaxable;
+                var totalAllDeductions = item.TotalDeduction + item.TotalOtherDeduction + item.TotalTardyAmount + item.TotalAbsentAmount;
+
+                <!-- Emerald Net Pay Hero Card -->
+                <div class="net-hero-card">
+                    <div class="net-hero-top">
+                        <span class="net-hero-label">Net Pay</span>
+                        <span class="payroll-badge">@(item.PayrollNumber ?? item.PayrollId.ToString())</span>
+                    </div>
+
+                    <div class="net-hero-amount">₱@item.NetIncome.ToString("N2")</div>
+
+                    <hr class="net-hero-divider" />
+
+                    <div class="emp-name">@item.FullName</div>
+                    <div class="emp-company">@item.Company</div>
+                    <div class="emp-meta">
+                        <span>@(item.PayrollNumber ?? "PAYROLL")</span>
+                        <span>•</span>
+                        <span>@(item.PayrollDate?.ToString("MMMM dd, yyyy") ?? "N/A")</span>
+                        <span>•</span>
+                        <span>Code: @Model.Code</span>
+                    </div>
+                </div>
+
+                <!-- Earnings Card -->
+                <div class="section-heading">Earnings</div>
+                <div class="ledger-card">
+                    <div class="ledger-row">
+                        <div class="ledger-label-wrap">
+                            <div class="ledger-title">Basic Salary</div>
+                            <div class="ledger-sub">@item.TotalWorkingHours.ToString("N2") hrs</div>
+                        </div>
+                        <div class="ledger-amount">₱@item.BasicSalary.ToString("N2")</div>
+                    </div>
+
+                    <div class="ledger-row" style="display: block;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                            <div class="ledger-label-wrap">
+                                <div class="ledger-title">Other Salary (OT/Holiday)</div>
+                            </div>
+                            <div class="ledger-amount">₱@item.OtherSalary.ToString("N2")</div>
+                        </div>
+
+                        <div style="margin-top: 0.7rem; padding: 0.65rem 0.75rem; background-color: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 0.65rem; overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 0.76rem; font-variant-numeric: tabular-nums;">
+                                <thead>
+                                    <tr style="color: #9ca3af; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                                        <th style="text-align: left; font-weight: 600; padding: 0.2rem 0.25rem 0.4rem;">Breakdown</th>
+                                        <th style="text-align: center; font-weight: 600; padding: 0.2rem 0.25rem 0.4rem;">Hr(s)</th>
+                                        <th style="text-align: right; font-weight: 600; padding: 0.2rem 0.25rem 0.4rem;">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody style="color: #e5e7eb;">
+                                    <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
+                                        <td style="padding: 0.35rem 0.25rem;">Legal Holiday</td>
+                                        <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalLegalHolidayWorkingHours.ToString("N2")</td>
+                                        <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalLegalHolidayWorkingAmount.ToString("N2")</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
+                                        <td style="padding: 0.35rem 0.25rem;">Special Holiday</td>
+                                        <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalSpecialHolidayWorkingHours.ToString("N2")</td>
+                                        <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalSpecialHolidayWorkingAmount.ToString("N2")</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
+                                        <td style="padding: 0.35rem 0.25rem;">Night Diff</td>
+                                        <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalRegularNightHours.ToString("N2")</td>
+                                        <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalRegularNightAmount.ToString("N2")</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
+                                        <td style="padding: 0.35rem 0.25rem;">Legal Holiday Night</td>
+                                        <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalLegalHolidayNightHours.ToString("N2")</td>
+                                        <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalLegalHolidayNightAmount.ToString("N2")</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
+                                        <td style="padding: 0.35rem 0.25rem;">Special Holiday Night</td>
+                                        <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalSpecialHolidayNightHours.ToString("N2")</td>
+                                        <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalSpecialHolidayNightAmount.ToString("N2")</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px dashed rgba(255, 255, 255, 0.06);">
+                                        <td style="padding: 0.35rem 0.25rem;">Overtime</td>
+                                        <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalRegularOvertimeHours.ToString("N2")</td>
+                                        <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.TotalRegularOvertimeAmount.ToString("N2")</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 0.35rem 0.25rem;">Restday</td>
+                                        <td style="text-align: center; padding: 0.35rem 0.25rem; color: #9ca3af;">@item.TotalRegularRestdayHours.ToString("N2")</td>
+                                        <td style="text-align: right; padding: 0.35rem 0.25rem;">₱@item.ComputedRegularRestdayAmount.ToString("N2")</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    @if (item.TotalOtherIncomeTaxable != 0)
+                    {
+                        <div class="ledger-row">
+                            <div class="ledger-label-wrap">
+                                <div class="ledger-title">Other Taxable Income</div>
+                            </div>
+                            <div class="ledger-amount">₱@item.TotalOtherIncomeTaxable.ToString("N2")</div>
+                        </div>
+                    }
+
+                    @if (item.TotalOtherIncomeNonTaxable != 0)
+                    {
+                        <div class="ledger-row">
+                            <div class="ledger-label-wrap">
+                                <div class="ledger-title">Non-Taxable Income</div>
+                            </div>
+                            <div class="ledger-amount">₱@item.TotalOtherIncomeNonTaxable.ToString("N2")</div>
+                        </div>
+                    }
+
+                    <div class="ledger-row total-row">
+                        <div class="ledger-label-wrap">
+                            <div class="ledger-title">Total Earnings</div>
+                        </div>
+                        <div class="ledger-amount earnings-total">₱@totalEarnings.ToString("N2")</div>
+                    </div>
+                </div>
+
+                <!-- Overtime Breakdown -->
+                @if (!string.IsNullOrWhiteSpace(item.OtBreakdown))
+                {
+                    <div class="section-heading">Overtime Breakdown</div>
+                    <div class="breakdown-panel">@Html.Raw(item.OtBreakdown)</div>
+                }
+
+                <!-- Deductions Card -->
+                <div class="section-heading">Deductions</div>
+                <div class="ledger-card">
+                    <div class="ledger-row">
+                        <div class="ledger-label-wrap">
+                            <div class="ledger-title">Income Tax</div>
+                        </div>
+                        <div class="ledger-amount deduction">(₱@item.Tax.ToString("N2"))</div>
+                    </div>
+
+                    <div class="ledger-row">
+                        <div class="ledger-label-wrap">
+                            <div class="ledger-title">SSS</div>
+                        </div>
+                        <div class="ledger-amount deduction">(₱@item.SSSContribution.ToString("N2"))</div>
+                    </div>
+
+                    <div class="ledger-row">
+                        <div class="ledger-label-wrap">
+                            <div class="ledger-title">PhilHealth</div>
+                        </div>
+                        <div class="ledger-amount deduction">(₱@item.PHICContribution.ToString("N2"))</div>
+                    </div>
+
+                    <div class="ledger-row">
+                        <div class="ledger-label-wrap">
+                            <div class="ledger-title">HDMF (Pag-IBIG)</div>
+                        </div>
+                        <div class="ledger-amount deduction">(₱@item.HDMFContribution.ToString("N2"))</div>
+                    </div>
+
+                    @if (item.TotalOtherDeduction != 0)
+                    {
+                        <div class="ledger-row">
+                            <div class="ledger-label-wrap">
+                                <div class="ledger-title">Other Deductions</div>
+                            </div>
+                            <div class="ledger-amount deduction">(₱@item.TotalOtherDeduction.ToString("N2"))</div>
+                        </div>
+                    }
+
+                    @if (item.TotalTardyAmount != 0)
+                    {
+                        <div class="ledger-row">
+                            <div class="ledger-label-wrap">
+                                <div class="ledger-title">Tardy</div>
+                            </div>
+                            <div class="ledger-amount deduction">(₱@item.TotalTardyAmount.ToString("N2"))</div>
+                        </div>
+                    }
+
+                    @if (item.TotalAbsentAmount != 0)
+                    {
+                        <div class="ledger-row">
+                            <div class="ledger-label-wrap">
+                                <div class="ledger-title">Absent</div>
+                            </div>
+                            <div class="ledger-amount deduction">(₱@item.TotalAbsentAmount.ToString("N2"))</div>
+                        </div>
+                    }
+
+                    <div class="ledger-row total-row">
+                        <div class="ledger-label-wrap">
+                            <div class="ledger-title">Total Deductions</div>
+                        </div>
+                        <div class="ledger-amount deductions-total">(₱@totalAllDeductions.ToString("N2"))</div>
+                    </div>
+                </div>
+
+                <!-- Optional Breakdowns -->
+                @if (!string.IsNullOrWhiteSpace(item.OtherIncomeNonTaxableBreakdown))
+                {
+                    <div class="section-heading">Non-Taxable Income Breakdown</div>
+                    <div class="breakdown-panel">@Html.Raw(item.OtherIncomeNonTaxableBreakdown)</div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(item.OtherDeductionBreakdown))
+                {
+                    <div class="section-heading">Other Deductions Breakdown</div>
+                    <div class="breakdown-panel">@Html.Raw(item.OtherDeductionBreakdown)</div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(item.LoanBalancesBreakdown))
+                {
+                    <div class="section-heading">Loan Balances Breakdown (Total: ₱@item.LoanBalances.ToString("N2"))</div>
+                    <div class="breakdown-panel">@Html.Raw(item.LoanBalancesBreakdown)</div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(item.LeaveBalanceBreakdown))
+                {
+                    <div class="section-heading">Leave Balances</div>
+                    <div class="breakdown-panel">@Html.Raw(item.LeaveBalanceBreakdown)</div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(item.Remarks))
+                {
+                    <div class="remarks-box">
+                        <strong>Remarks:</strong> @item.Remarks
+                    </div>
+                }
+            }
+        </div>
     </div>
 
     <script>
-        function submitPayslipForm() {
-            const form = document.getElementById('payslipForm');
-            const select = document.getElementById('SelectedPayrollId');
-            if (select) {
-                select.disabled = true;
+        (function () {
+            const SKELETON_DELAY_MS = 1000;
+            let initialTimer = null;
+            let submitTimer = null;
+
+            function showSkeleton() {
+                document.body.classList.add('is-loading');
+                const skeleton = document.getElementById('payslipSkeleton');
+                const content = document.querySelector('.payslip-content');
+                if (skeleton) {
+                    skeleton.style.setProperty('display', 'block', 'important');
+                }
+                if (content) {
+                    content.style.setProperty('display', 'none', 'important');
+                }
             }
-            if (form) {
-                form.submit();
+
+            function hideSkeleton() {
+                document.body.classList.remove('is-loading');
+                const skeleton = document.getElementById('payslipSkeleton');
+                const content = document.querySelector('.payslip-content');
+                if (skeleton) {
+                    skeleton.style.removeProperty('display');
+                }
+                if (content) {
+                    content.style.removeProperty('display');
+                }
             }
-        }
+
+            function submitPayslipForm() {
+                const form = document.getElementById('payslipForm');
+                const select = document.getElementById('SelectedPayrollId');
+                const hidden = document.getElementById('SelectedPayrollIdHidden');
+
+                if (initialTimer) {
+                    clearTimeout(initialTimer);
+                    initialTimer = null;
+                }
+                if (submitTimer) {
+                    clearTimeout(submitTimer);
+                    submitTimer = null;
+                }
+
+                if (select && hidden) {
+                    hidden.value = select.value;
+                }
+
+                showSkeleton();
+
+                if (select) {
+                    select.disabled = true;
+                }
+
+                if (form) {
+                    submitTimer = setTimeout(function () {
+                        if (select) {
+                            select.disabled = false;
+                        }
+                        form.submit();
+                    }, SKELETON_DELAY_MS);
+                }
+            }
+
+            function startInitialSkeleton() {
+                showSkeleton();
+                if (initialTimer) {
+                    clearTimeout(initialTimer);
+                }
+                initialTimer = setTimeout(function () {
+                    hideSkeleton();
+                    initialTimer = null;
+                }, SKELETON_DELAY_MS);
+            }
+
+            showSkeleton();
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const select = document.getElementById('SelectedPayrollId');
+                if (select) {
+                    select.disabled = false;
+                    select.addEventListener('change', submitPayslipForm);
+                }
+                startInitialSkeleton();
+            });
+
+            window.addEventListener('pageshow', function () {
+                const select = document.getElementById('SelectedPayrollId');
+                if (select) {
+                    select.disabled = false;
+                }
+                startInitialSkeleton();
+            });
+        })();
     </script>
 </body>
 </html>
